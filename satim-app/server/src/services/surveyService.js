@@ -3,6 +3,7 @@ import prisma from "../config/prismaClient.js";
 import * as XLSX from "xlsx";
 import ExcelJS from 'exceljs';
 import {runKoppenPythonScript} from "../../python/runPython.js";
+import {runRScript} from "../../rCode/runR.js";
 
 const supabaseUrl = process.env.SUPABASE_URL;
 const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -321,4 +322,28 @@ export const getExcelCompetencesFromSurvey = async (surveyId) => {
     }
     const buffer = await excelFile.arrayBuffer();
     return { buffer: Buffer.from(buffer), fileName: `${survey.title || "survey"}.xlsx` };
+};
+
+export const getRPlot = async ({ surveyId, responseId }) => {
+    const competences = await getSurveyData(surveyId);
+    const response = await getResponse(responseId, surveyId);
+    const dataset = [];
+
+    response.questions.forEach((question) => {
+        const row = {};
+        if (question.answer === 'Ja') {
+            row[question.competencesFrom[0]] = 1;
+            row[question.competencesTo[0]] = 1;
+        } else if (question.answer === 'Nein') {
+            row[question.competencesFrom[0]] = 0;
+            row[question.competencesTo[0]] = 0;
+        }
+        dataset.push(row);
+    });
+    const result = await runRScript({
+        data: dataset,
+        cluster: "A"
+    });
+
+    return result;
 };

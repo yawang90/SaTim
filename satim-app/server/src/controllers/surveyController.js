@@ -6,7 +6,7 @@ import {
     findSurvey,
     getEnrichedResponses,
     getExcelCompetencesFromSurvey,
-    getResponses,
+    getResponses, getRPlot,
     saveAnswer,
     storeSurveyExcel
 } from "../services/surveyService.js";
@@ -99,8 +99,6 @@ export const addUniqueTechnicalId = (buffer) => {
     return XLSX.write(newWorkbook, { type: 'buffer', bookType: 'xlsx' });
 };
 
-
-
 export const getCompetences = async (req, res) => {
     const {surveyId} = req.query;
     if (!surveyId) {
@@ -153,5 +151,21 @@ export const getCompetenceExcel = async (req, res) => {
     } catch (err) {
         console.error("Error fetching survey Excel:", err);
         res.status(500).json({ message: err.message || "Internal server error" });
+    }
+};
+
+
+export const getKnowledgeSpacePlot = async (req, res) => {
+    try {
+        const { surveyId, responseId } = req.query;
+        if (!surveyId || !responseId) {
+            return res.status(400).json({ message: "Missing surveyId or responseId" });
+        }
+        const result = await getRPlot({ surveyId, responseId });
+        res.json(result);
+
+    } catch (err) {
+        console.error("R plot error:", err);
+        res.status(500).json({ message: err.message });
     }
 };
