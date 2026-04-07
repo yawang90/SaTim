@@ -208,7 +208,6 @@ const ResultsPage = () => {
                                                     <Typography variant="h6">{t("survey.resultSingle")}</Typography>
                                                     <Typography variant="body2">{t("survey.userId")}: {response?.userId}</Typography>
                                                     <Typography variant="body2">{t("survey.questionCount")}: {response?.questions?.length}</Typography>
-                                                    <Typography variant="body2">{t("survey.status")}:: Abgeschlossen</Typography>
                                                 </Box>
                                                 <Box display="flex" gap={1}>
                                                     <Button variant="outlined" startIcon={<Visibility />} onClick={() => handleOpenDialog(response)}>{t("survey.view")}</Button>
